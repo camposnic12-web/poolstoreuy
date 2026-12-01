@@ -287,8 +287,8 @@
           field('departamento', 'Departamento', '<select id="co_departamento" name="departamento">' + deptos + '</select>') +
           field('ciudad', 'Ciudad / localidad', '<input id="co_ciudad" name="ciudad" autocomplete="address-level2" maxlength="80" value="' + v('ciudad') + '">') +
           field('direccion', 'Dirección', '<input id="co_direccion" name="direccion" autocomplete="street-address" maxlength="150" placeholder="Calle, número, apto." value="' + v('direccion') + '">') +
+          field('comentarios', 'Comentarios / horario preferido', '<textarea id="co_comentarios" name="comentarios" maxlength="500" placeholder="Ej: de tarde, después de las 15 h. Tocar timbre 2.">' + v('comentarios') + '</textarea>', true) +
         '</div>' +
-        field('comentarios', 'Comentarios / horario preferido', '<textarea id="co_comentarios" name="comentarios" maxlength="500" placeholder="Ej: de tarde, después de las 15 h. Tocar timbre 2.">' + v('comentarios') + '</textarea>', true) +
 
         '<div class="co-alert" id="coAlert" role="alert" hidden></div>' +
       '</form>';
@@ -319,7 +319,7 @@
     ['nombre','email','telefono','cedula','entrega','departamento','ciudad','direccion','comentarios'].forEach(function(k){
       d[k] = String(fd.get(k) || '').trim();
     });
-    if(d.entrega === 'retiro'){ d.departamento = ''; d.ciudad = ''; d.direccion = ''; }
+    if(d.entrega === 'retiro'){ d.departamento = ''; d.ciudad = ''; d.direccion = ''; d.comentarios = ''; }
     return d;
   }
   function saveBuyerDraft(form){ store(BUYER_KEY, readForm(form)); }
