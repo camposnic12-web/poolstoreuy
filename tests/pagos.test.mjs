@@ -241,6 +241,14 @@ reg = await store.get('pago-1009', { type: 'json' });
 check(r.status === 200 && reg.estado === 'completo' && reg.admin === true && reg.comprador === 'error_envio' && resend.sent.length === 1,
   'Resend rechaza (403) el email comprador → 200, dueño avisado, sin reintentos');
 resend.failStatus = null;
+resend.sent = [];
+r = await webhook(firmado('1009'));
+reg = await store.get('pago-1009', { type: 'json' });
+check(r.status === 200 && resend.sent.length === 1 && resend.sent[0].to[0] === 'juan@test.com' && reg.comprador === true && reg.estado === 'completo',
+  'aviso posterior de MP → reintenta SOLO el email al comprador rechazado (una vez)');
+resend.sent = [];
+r = await webhook(firmado('1009'));
+check(r.status === 200 && resend.sent.length === 0, 'después del reintento exitoso, no se manda nada más');
 
 resend.sent = [];
 pago('1006', 'approved', 6500);

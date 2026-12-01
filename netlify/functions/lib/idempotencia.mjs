@@ -41,7 +41,10 @@ export async function tomarPago(paymentId, pedido) {
     if (!actual) continue; // lo borraron entre medio: reintentar
 
     const reg = actual.data || {};
-    if (reg.estado === 'completo') return { resultado: 'completo', registro: reg };
+    // Completo, salvo que el email al comprador haya sido rechazado (ej. dominio de Resend sin verificar):
+    // en ese caso un aviso posterior de MP lo reintenta UNA vez, sin volver a mandar el del dueño.
+    const reintentarComprador = reg.estado === 'completo' && reg.comprador === 'error_envio' && !reg.reintento_comprador;
+    if (reg.estado === 'completo' && !reintentarComprador) return { resultado: 'completo', registro: reg };
 
     const hace = Date.now() - Number(reg.desde || 0);
     if (reg.estado === 'procesando' && hace < LOCK_MS) {
@@ -50,6 +53,7 @@ export async function tomarPago(paymentId, pedido) {
 
     // Libre: 'error' o 'procesando' vencido. Se retoma conservando qué emails ya salieron.
     const retomado = { ...reg, estado: 'procesando', desde: Date.now(), pedido: reg.pedido || pedido };
+    if (reintentarComprador) Object.assign(retomado, { comprador: false, reintento_comprador: true });
     const tomado = await s.setJSON(key, retomado, { onlyIfMatch: actual.etag });
     if (tomado.modified) return { resultado: 'tomado', registro: retomado, etag: tomado.etag, retomado: true };
     // Otra invocación lo tomó primero: volver a mirar.
