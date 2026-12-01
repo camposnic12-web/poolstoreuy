@@ -500,3 +500,8 @@ footer{
   .bubbles-track .bubble-item[aria-hidden="true"]{display:none;}
   .btn-brillo::after{display:none;}
 }
+
+/* Precio por transferencia o efectivo (data/products.json → precioTransferencia) */
+.prod-price{margin-bottom:0.25rem;}
+.prod-price-transf{font-size:0.8rem;font-weight:700;line-height:1.3;color:var(--gris-texto,#444);margin-bottom:0.85rem;}
+.prod-price-transf strong{color:var(--negro,#141414);font-size:0.95rem;}

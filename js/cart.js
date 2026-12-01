@@ -231,12 +231,20 @@
       '<div class="cart-total"><span>Total</span><strong>' + fmt(total()) + '</strong></div>' +
       (shippingNotice ? '<p class="cart-shipping-note">🚚 ' + esc(shippingNotice) + '</p>' : '') +
       '<button type="button" class="btn-cart-primary" data-action="checkout">Continuar compra</button>' +
-      '<a class="cart-wa-link" target="_blank" rel="noopener" href="' + esc(waLink(cartWaText())) + '">¿Preferís comprar por WhatsApp? Escribinos</a>';
+      (totalTransfer() < total()
+        ? '<a class="cart-wa-link cart-transf-link" target="_blank" rel="noopener" href="' + esc(waLink(cartWaText())) + '">Por transferencia o efectivo sale <strong>' + fmt(totalTransfer()) + '</strong>: coordinalo por WhatsApp</a>'
+        : '<a class="cart-wa-link" target="_blank" rel="noopener" href="' + esc(waLink(cartWaText())) + '">¿Preferís comprar por WhatsApp? Escribinos</a>');
   }
+
+  // Precio pagando por transferencia o efectivo (data/products.json → precioTransferencia); si no hay, el mismo precio.
+  function transferPrice(p){ return typeof p.precioTransferencia === 'number' && p.precioTransferencia > 0 ? p.precioTransferencia : p.precio; }
+  function totalTransfer(){ return cart.reduce(function(s, i){ return s + transferPrice(products[i.id]) * i.qty; }, 0); }
 
   function cartWaText(){
     var lines = cart.map(function(i){ return '• ' + i.qty + ' x ' + products[i.id].nombre; });
-    return 'Hola, vengo de la web. Quiero comprar:\n' + lines.join('\n') + '\nTotal: ' + fmt(total());
+    var t = totalTransfer();
+    return 'Hola, vengo de la web. Quiero comprar:\n' + lines.join('\n') +
+      (t < total() ? '\nTotal por transferencia o efectivo: ' + fmt(t) : '\nTotal: ' + fmt(total()));
   }
 
   function field(name, label, input, opt){

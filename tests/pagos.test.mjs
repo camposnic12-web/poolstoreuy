@@ -107,10 +107,10 @@ r = await crear(post('https://poolstore.uy/api/create-preference', {
 j = await r.json();
 const pref = mp.prefs.at(-1);
 check(r.status === 200 && j.init_point && /^PS-\d{6}-[A-Z2-9]{4}$/.test(j.pedido), `200 con init_point y pedido (${j.pedido})`);
-check(pref.items.find(i => i.id === 'mesa-pool-verde').unit_price === 22000, 'precio de la mesa sale de data/products.json (ignora precio:1)');
+check(pref.items.find(i => i.id === 'mesa-pool-verde').unit_price === 23920, 'precio de la mesa sale de data/products.json (ignora precio:1)');
 check(!pref.items.some(i => i.id === 'envio') && pref.metadata.envio === 0, 'envío 0 (se coordina aparte): sin línea "Envío" y metadata.envio = 0');
 check(pref.items.find(i => i.id === 'taquera-pared').quantity === 3, 'ids repetidos se unifican (taquera x3)');
-check(pref.metadata.total === 24100 && pref.metadata.moneda === 'UYU', 'total calculado en servidor: 24100 UYU');
+check(pref.metadata.total === 26200 && pref.metadata.moneda === 'UYU', 'total calculado en servidor: 26200 UYU');
 check(pref.items.every(i => i.currency_id === 'UYU'), 'currency_id UYU en todos los items');
 check(pref.external_reference === j.pedido && pref.metadata.pedido === j.pedido, 'external_reference = metadata.pedido = pedido');
 check(pref.statement_descriptor === 'POOLSTORE' && pref.auto_return === 'approved', 'statement_descriptor y auto_return');

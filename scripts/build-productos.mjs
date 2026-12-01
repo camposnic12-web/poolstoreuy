@@ -46,6 +46,8 @@ for (const p of productos) {
   if (!data.categorias[p.categoria]) errores.push(`${q}: categoría desconocida "${p.categoria}"`);
   if (!ESTADO_TEXTO[p.estado]) errores.push(`${q}: estado inválido "${p.estado}" (disponible | agotado | proximamente)`);
   if (p.precio !== null && !(Number.isInteger(p.precio) && p.precio > 0)) errores.push(`${q}: precio debe ser un entero en UYU o null`);
+  if (p.precioTransferencia != null && !(Number.isInteger(p.precioTransferencia) && p.precioTransferencia > 0 && p.precio && p.precioTransferencia < p.precio))
+    errores.push(`${q}: precioTransferencia debe ser un entero menor que precio (o no estar)`);
   if (!p.fotos?.length) errores.push(`${q}: falta al menos una foto`);
   for (const f of p.fotos || []) {
     if (!f.src?.startsWith('/')) errores.push(`${q}: la foto "${f.src}" tiene que empezar con /`);
@@ -74,6 +76,10 @@ const mensajeAvisame = p => p.whatsappAvisame ||
   `Hola, quiero que me avisen cuando vuelva a haber stock de: ${p.nombre}${p.precio ? ` (${precioTexto(p.precio)})` : ''}.`;
 const jsonld = obj => JSON.stringify(obj, null, 2).replace(/</g, '\\u003c');
 const textoPrecio = p => p.precio === null ? 'Consultar precio' : precioTexto(p.precio) + (p.precioSufijo || '');
+// "precio" = lo que se cobra con tarjeta / Mercado Pago (incluye la comisión).
+// "precioTransferencia" = precio pagando por transferencia o efectivo (se coordina por WhatsApp).
+const tieneTransferencia = p => Number.isInteger(p.precioTransferencia) && p.precio !== null;
+const textoTransferencia = p => precioTexto(p.precioTransferencia) + (p.precioSufijo || '');
 // Se puede comprar online (carrito de Mercado Pago) solo si está disponible y tiene precio.
 // Es la misma regla que productoComprable() en netlify/functions/lib/catalogo.mjs, que rechaza el resto.
 const comprable = p => p.estado === 'disponible' && Number.isInteger(p.precio) && p.precio > 0;
@@ -131,6 +137,7 @@ function tarjeta(p, ind = '      ') {
   l.push(`    <div class="prod-name"><a href="${url}">${esc(p.nombre)}</a></div>`);
   l.push(`    <div class="prod-desc">${esc(p.descripcionCorta)}</div>`);
   l.push(`    <div class="prod-price">${esc(textoPrecio(p))}</div>`);
+  if (tieneTransferencia(p)) l.push(`    <div class="prod-price-transf"><strong>${esc(textoTransferencia(p))}</strong> por transferencia o efectivo</div>`);
   // Botón del carrito (lo maneja /js/cart.js)
   if (comprable(p)) {
     l.push(`    <button type="button" class="btn-cart-card" data-add-to-cart="${esc(p.id)}" aria-label="Agregar ${esc(p.nombre)} al carrito">`);
@@ -170,7 +177,7 @@ function pagina(p) {
   const agotado = p.estado === 'agotado';
 
   const title = `${p.nombrePagina} ${p.precio === null ? '' : precioTexto(p.precio) + ' '}| Envíos a todo Uruguay | Pool Store UY`;
-  let description = `${p.nombrePagina}${p.precio === null ? '' : ` a ${precio}`}. ${p.descripcionCorta}`;
+  let description = `${p.nombrePagina}${p.precio === null ? '' : ` a ${precio}`}${tieneTransferencia(p) ? ` (${textoTransferencia(p)} por transferencia o efectivo)` : ''}. ${p.descripcionCorta}`;
   if (agotado) description += ' Agotado: pedí que te avisemos cuando vuelva.';
   else if (!/env[ií]os? a todo uruguay/i.test(description)) description += ' Envíos a todo Uruguay.';
 
@@ -239,7 +246,10 @@ function pagina(p) {
   i.push(`    <p class="ficha-estado estado-${p.estado}">${ESTADO_TEXTO[p.estado]}</p>`);
   i.push(`    <div class="price-block">`);
   i.push(`      <span class="price-num">${esc(precio)}</span>`);
-  i.push(`      <span class="price-note">Pesos uruguayos<br>Envíos a todo Uruguay</span>`);
+  i.push(`      <span class="price-note">${tieneTransferencia(p) ? 'Con tarjeta o Mercado Pago<br>' : ''}Pesos uruguayos<br>Envíos a todo Uruguay</span>`);
+  if (tieneTransferencia(p)) {
+    i.push(`      <p class="price-transf"><strong>${esc(textoTransferencia(p))}</strong> pagando por transferencia o efectivo <span>(coordinalo por WhatsApp)</span></p>`);
+  }
   i.push(`    </div>`);
   i.push(`    <p class="ficha-resumen">${esc(p.descripcionCorta)}</p>`);
   const [msg, texto] = agotado ? [mensajeAvisame(p), 'Avisame cuando vuelva'] : [p.whatsappMensaje, 'Consultar por WhatsApp'];

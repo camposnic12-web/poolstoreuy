@@ -21,8 +21,14 @@ Si el JSON tiene un error (precio con texto, foto que no existe, slug con tildes
 
 ## Cambiar un precio
 
-En el producto, cambiá `"precio"` (número entero en pesos, sin punto ni `$`): `"precio": 23000`.
-Si el mensaje de WhatsApp menciona el precio (`"whatsappMensaje"`), actualizalo también. Regenerá.
+Cada producto tiene dos precios (números enteros en pesos, sin punto ni `$`):
+
+- `"precio"`: lo que se cobra **con tarjeta / Mercado Pago** (ya incluye la comisión). Es el que usa el carrito y el checkout.
+- `"precioTransferencia"`: lo que sale **pagando por transferencia o efectivo** (se coordina por WhatsApp). Tiene que ser menor que `precio`. Si no está, la web muestra un solo precio.
+
+Decisión de Pool Store (1/12/2026): la mesa de $22.000 por transferencia se cobra $23.920 con Mercado Pago (factor ×1,0873, redondeado a la decena). Para un producto nuevo: `precio = precioTransferencia × 1,0873` redondeado.
+
+El mensaje de WhatsApp (`"whatsappMensaje"`) menciona el precio por transferencia: si lo cambiás, actualizalo también. Regenerá.
 
 ## Marcar un producto agotado (o volver a disponible)
 

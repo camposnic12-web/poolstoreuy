@@ -62,7 +62,8 @@ caso('compra: catálogo real, ficha enlazada, slugs inventados descartados', asy
   const { status, d } = await chat('Quiero comprar una mesa');
   assert.equal(status, 200);
   assert.deepEqual(d.productos.map((p) => p.url), ['/productos/mesa-pool-pano-verde/']);
-  assert.equal(d.productos[0].precio, '$22.000');
+  assert.equal(d.productos[0].precio, '$23.920');
+  assert.equal(d.productos[0].precioTransferencia, '$22.000');
   assert.equal(d.whatsapp.etiqueta, 'Confirmar por WhatsApp');
   assert.ok(d.whatsapp.url.startsWith(WA));
   const p = ultimoPedido;
@@ -72,7 +73,7 @@ caso('compra: catálogo real, ficha enlazada, slugs inventados descartados', asy
   assert.deepEqual(p.reasoning, { effort: 'none' });
   assert.equal(p.text.format.type, 'json_schema');
   assert.equal(p.text.format.strict, true);
-  for (const t of ['$22.000', '$23.000', '$20.000', '$27.000', '$26.000', '$7.500', '$28.500', '$2.500 el par', '$999', 'estado en la web: agotado', '182 × 99 × 79 cm', '214 x 122 cm', '¿Hacen envíos a todo Uruguay?', 'Alquilamos mesas de pool'])
+  for (const t of ['$23.920', 'precio por transferencia o efectivo: $22.000', '$23.000', '$20.000', '$27.000', '$26.000', '$7.500', '$28.500', '$2.500 el par', '$999', 'estado en la web: agotado', '182 × 99 × 79 cm', '214 x 122 cm', '¿Hacen envíos a todo Uruguay?', 'Alquilamos mesas de pool'])
     assert.ok(p.instructions.includes(t), 'falta en las instrucciones: ' + t);
 });
 
@@ -110,7 +111,7 @@ caso('agotado: "Avisame cuando vuelva" con el mensaje de la web', async () => {
   assert.equal(d.productos[0].estado, 'agotado');
   assert.ok(d.productos[0].avisame.startsWith(WA));
   assert.equal(d.whatsapp.etiqueta, 'Avisame cuando vuelva');
-  assert.match(decodeURIComponent(d.whatsapp.url), /avisen cuando vuelva a haber stock de: Mesa de Pool Profesional con Tapa \(\$26\.000\)/);
+  assert.match(decodeURIComponent(d.whatsapp.url), /avisen cuando vuelva a haber stock de: Mesa de Pool Profesional con Tapa \(\$28\.270\)/);
 });
 
 caso('fuera de tema: respuesta fija aunque el modelo conteste otra cosa', async () => {
