@@ -110,4 +110,8 @@ Para cambiar el video: correr el script con el nuevo archivo (mismo nombre) y la
 - [ ] Completar material
 
 ## Antes de publicar pagos (merge del PR #1)
-- [ ] Borrar el producto de prueba de $40 (`"id": "producto-prueba"`, oculto) de data/products.json y regenerar. Se usó para la compra real de prueba del 1/12/2026.
+- [x] Borrar el producto de prueba de $40 (`"id": "producto-prueba"`, oculto) de data/products.json y regenerar. Se usó para la compra real de prueba del 1/12/2026.
+
+- [ ] En Netlify, renombrar OPENAI_API_KE → OPENAI_API_KEY (el código acepta los dos mientras tanto).
+- [ ] Verificar el dominio poolstore.uy en Resend y cambiar FROM_EMAIL (hoy onboarding@resend.dev: solo llega el aviso al dueño, no el mail al comprador).
+- [ ] Mesas de pool agotadas desde el 1/12/2026: volver a "disponible" cuando llegue el stock.

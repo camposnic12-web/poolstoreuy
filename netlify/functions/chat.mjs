@@ -97,7 +97,7 @@ export default async (req, context) => {
   const ip = context?.ip || req.headers.get('x-nf-client-connection-ip') || 'local';
   if (excedido(ip)) return json(429, { error: 'demasiados', respuesta: 'Vamos más despacio 🙂 Probá de nuevo en un minuto o escribinos por WhatsApp.', whatsapp: { etiqueta: 'Escribir por WhatsApp', url: waUrl(WA_GENERAL) } });
 
-  const clave = process.env.OPENAI_API_KEY;
+  const clave = process.env.OPENAI_API_KEY || process.env.OPENAI_API_KE; // OPENAI_API_KE: nombre con typo cargado en Netlify (renombrar cuando se pueda)
   if (!clave) {
     console.error('chat: falta OPENAI_API_KEY');
     return sinServicio(503, 'sin_credenciales', mensaje);

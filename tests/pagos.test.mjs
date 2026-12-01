@@ -77,6 +77,11 @@ const post = (url, body, headers = {}) => new Request(url, { method: 'POST', hea
 
 const comprador = { nombre: 'Juan Pérez', email: 'Juan@Test.com', telefono: '097 197 654', cedula: '1.234.567-2', entrega: 'envio', departamento: 'Canelones', ciudad: 'Pando', direccion: 'Av. Artigas 1234', comentarios: 'De tarde' };
 
+// Las pruebas de la API no dependen del stock real: se marcan algunos productos "disponible" solo en memoria
+// (mismo objeto que usa catalogo.mjs) y se restaura antes de comparar con las páginas generadas.
+const { default: datosCatalogo } = await import(REPO + 'data/products.json', { with: { type: 'json' } });
+const estadoReal = new Map(datosCatalogo.products.map((p) => [p.id, p.estado]));
+for (const p of datosCatalogo.products) if (['mesa-pool-verde', 'taquera-pared', 'futbolito'].includes(p.id)) p.estado = 'disponible';
 console.info('\n== create-preference ==');
 let r = await crear(new Request('https://poolstore.uy/api/create-preference'));
 check(r.status === 405, 'GET → 405');
@@ -135,6 +140,7 @@ mp.failPref = false;
 
 // ---- webhook ----
 // ---- catálogo: una sola fuente y botones de compra coherentes con el servidor ----
+for (const p of datosCatalogo.products) p.estado = estadoReal.get(p.id);
 console.info('\n== catálogo y botones ==');
 const catalogo = JSON.parse(readFileSync(REPO + 'data/products.json', 'utf8')).products;
 check(!readdirSync(REPO).includes('products.json'), 'no hay products.json en la raíz (fuente única: data/products.json)');
