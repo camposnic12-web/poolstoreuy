@@ -108,7 +108,7 @@ Además saca capturas. La forma de correrlo está al principio del archivo.
 
 ### Aviso de envío del carrito
 
-El texto que aparece en el carrito y en el checkout ("Envío a Montevideo/armado incluido…") está en **`data/checkout.json`**, campo `"avisoEnvio"`. Para cambiarlo, editá ese texto y commiteá (no hace falta regenerar). Si lo dejás vacío (`""`), no se muestra ningún aviso.
+El texto que aparece en el carrito y en el checkout ("El pago online corresponde al producto. El envío se coordina…") está en **`data/checkout.json`**, campo `"avisoEnvio"`. Para cambiarlo, editá ese texto y commiteá (no hace falta regenerar). Si lo dejás vacío (`""`), no se muestra ningún aviso.
 
 Ojo: ese aviso es distinto del texto de envío de las fichas (`"envio"` en `data/products.json`). Si cambia la política de envíos, revisá los dos.
 

@@ -6,7 +6,8 @@ Cuando algo se resuelve, borralo de esta lista.
 
 ## Generales
 
-- [ ] Confirmar con el cliente el costo del envío y si el armado incluido aplica en todo el país.
+- [x] Envío: decidido 2026-12-01 con el cliente — siempre se cobra aparte (todo el país); Mercado Pago cobra solo el producto. Cuotas: las de Mercado Pago. Avisos de venta a romayjorge257@gmail.com. Los agotados los marca Nicolás.
+- [ ] Confirmar si el armado incluido aplica en todo el país.
 - [ ] Confirmar que las fotos de clientes (mesa instalada) son del mismo modelo que las mesas verde y azul. Mientras tanto están fuera de la galería: ver docs/PRODUCTOS.md, "Fotos de clientes pendientes".
 
 ## Asesor (chatbot)
