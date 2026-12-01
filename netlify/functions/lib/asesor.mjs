@@ -20,7 +20,7 @@ const textoPrecio = (p) => (p.precio == null ? 'consultar precio' : precioTexto(
 export const mensajeAvisame = (p) => p.whatsappAvisame ||
   `Hola, quiero que me avisen cuando vuelva a haber stock de: ${p.nombre}${p.precio ? ` (${precioTexto(p.precio)})` : ''}.`;
 
-const PRODUCTOS = data.products;
+const PRODUCTOS = data.products.filter((p) => !p.oculto);
 const POR_SLUG = new Map(PRODUCTOS.map((p) => [p.slug, p]));
 export const SLUGS = PRODUCTOS.map((p) => p.slug);
 export const productoPorSlug = (s) => POR_SLUG.get(s);

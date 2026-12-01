@@ -406,6 +406,30 @@
       "botonTexto": "Consultar stock"
     },
     {
+      "id": "producto-prueba",
+      "slug": "producto-de-prueba",
+      "sku": "producto-prueba",
+      "oculto": true,
+      "nombre": "Producto de prueba (no enviar)",
+      "nombrePagina": "Producto de prueba",
+      "categoria": "accesorios",
+      "etiqueta": "Prueba",
+      "precio": 40,
+      "precioSufijo": "",
+      "estado": "disponible",
+      "badge": "",
+      "imagen": "images/taquera-de-pared.jpg",
+      "fotos": [
+        { "src": "/images/taquera-de-pared.jpg", "w": 480, "h": 600, "alt": "Producto de prueba" }
+      ],
+      "descripcionCorta": "Producto de prueba del pago online. No se envía nada.",
+      "descripcion": "Producto oculto para probar el pago con Mercado Pago. No aparece en el catálogo. Borrarlo antes de publicar.",
+      "caracteristicas": [],
+      "incluye": [],
+      "whatsappMensaje": "Hola, es una prueba del pago online.",
+      "botonTexto": "Consultar"
+    },
+    {
       "id": "funda-cobertor",
       "slug": "funda-cobertor-mesa-de-pool",
       "sku": "funda-cobertor",

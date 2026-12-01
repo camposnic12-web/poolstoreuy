@@ -108,3 +108,6 @@ Para cambiar el video: correr el script con el nuevo archivo (mismo nombre) y la
 ### Funda Cobertor para Mesa de Pool (`funda-cobertor-mesa-de-pool`)
 
 - [ ] Completar material
+
+## Antes de publicar pagos (merge del PR #1)
+- [ ] Borrar el producto de prueba de $40 (`"id": "producto-prueba"`, oculto) de data/products.json y regenerar. Se usó para la compra real de prueba del 1/12/2026.
