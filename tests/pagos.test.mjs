@@ -56,7 +56,7 @@ globalThis.fetch = async (input, init = {}) => {
   if (url.startsWith('https://api.resend.com/emails')) {
     const body = JSON.parse(init.body);
     if (resend.delayMs) await new Promise(r => setTimeout(r, resend.delayMs));
-    if (resend.failNext && resend.failNext(body)) { resend.failNext = null; return new Response(JSON.stringify({ name: 'application_error', message: 'Resend caído', statusCode: 500 }), { status: 500 }); }
+    if (resend.failNext && resend.failNext(body)) { resend.failNext = null; const st = resend.failStatus || 500; return new Response(JSON.stringify({ name: st === 500 ? 'application_error' : 'validation_error', message: 'Resend error', statusCode: st }), { status: st }); }
     resend.sent.push({ to: body.to, subject: body.subject, text: body.text, idem: new Headers(init.headers).get('idempotency-key') });
     return new Response(JSON.stringify({ id: 'em_' + resend.sent.length }), { status: 200 });
   }
@@ -225,6 +225,16 @@ let reg = await store.get('pago-1005', { type: 'json' });
 check(r.status === 500 && reg.estado === 'error' && reg.admin === true && reg.comprador === false, 'Resend falla en email comprador → 500, bloqueo liberado, admin marcado');
 r = await webhook(firmado('1005'));
 check(r.status === 200 && resend.sent.length === 2 && resend.sent[1].to[0] === 'juan@test.com', 'reintento de MP → manda SOLO el email del comprador');
+
+resend.sent = [];
+pago('1009', 'approved', 4500);
+resend.failNext = (b) => b.to[0] === 'juan@test.com';
+resend.failStatus = 403;
+r = await webhook(firmado('1009'));
+reg = await store.get('pago-1009', { type: 'json' });
+check(r.status === 200 && reg.estado === 'completo' && reg.admin === true && reg.comprador === 'error_envio' && resend.sent.length === 1,
+  'Resend rechaza (403) el email comprador → 200, dueño avisado, sin reintentos');
+resend.failStatus = null;
 
 resend.sent = [];
 pago('1006', 'approved', 6500);

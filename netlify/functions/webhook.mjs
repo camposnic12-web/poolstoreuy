@@ -253,9 +253,18 @@ export default async (req) => {
         reg.comprador = 'omitido_sin_email';
         log(FN, 'warn', 'email_comprador_omitido', { paymentId, motivo: 'sin_email' });
       } else {
-        const id = await enviarEmailComprador(info);
-        reg.comprador = true;
-        log(FN, 'info', 'email_comprador_enviado', { paymentId, pedido: info.pedido, resend_id: id });
+        // Si Resend RECHAZA el email al comprador (4xx, ej. dominio aún sin verificar) se registra y no se
+        // reintenta: el aviso al dueño ya salió. Si Resend está caído (5xx/red), sí se reintenta.
+        try {
+          const id = await enviarEmailComprador(info);
+          reg.comprador = true;
+          log(FN, 'info', 'email_comprador_enviado', { paymentId, pedido: info.pedido, resend_id: id });
+        } catch (e) {
+          const codigo = Number(e?.detalle?.statusCode) || 0;
+          if (codigo < 400 || codigo >= 500) throw e; // caída temporal de Resend: que MP reintente
+          reg.comprador = 'error_envio';
+          log(FN, 'error', 'email_comprador_rechazado', { paymentId, pedido: info.pedido, mensaje: e?.message, detalle: e?.detalle });
+        }
       }
       await guardar();
     }
