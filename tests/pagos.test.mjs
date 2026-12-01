@@ -145,7 +145,7 @@ for (const p of catalogo) {
 check(true, `servidor acepta exactamente los ${catalogo.filter(productoComprable).length} productos comprables y rechaza los ${catalogo.filter(p => !productoComprable(p)).length} demás`);
 const home = readFileSync(REPO + 'index.html', 'utf8');
 const enHome = new Set([...home.matchAll(/data-add-to-cart="([^"]+)"/g)].map(m => m[1]));
-check(catalogo.every(p => enHome.has(p.id) === productoComprable(p)), `home: botón "Agregar al carrito" solo en los comprables (${enHome.size})`);
+check(catalogo.every(p => enHome.has(p.id) === (productoComprable(p) && !p.oculto)), `home: botón "Agregar al carrito" solo en los comprables (${enHome.size})`);
 const fichasMal = catalogo.filter(p => {
   const html = readFileSync(REPO + `productos/${p.slug}/index.html`, 'utf8');
   return html.includes(`class="btn-comprar-grande" data-add-to-cart="${p.id}"`) !== productoComprable(p);
