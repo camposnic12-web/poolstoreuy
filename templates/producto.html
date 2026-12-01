@@ -48,6 +48,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/site.css">
 <link rel="stylesheet" href="/css/producto.css">
+<link rel="stylesheet" href="/css/cart.css">
 <link rel="stylesheet" href="/css/chat.css">
 </head>
 <body class="pagina-producto">
@@ -89,6 +90,10 @@
       <li><a href="/#faq">Preguntas</a></li>
     </ul>
     <div class="navbar-actions">
+      <button type="button" class="navbar-cart" id="cartToggle" aria-label="Abrir carrito" aria-controls="cartDrawer" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        <span class="navbar-cart-count" id="cartCount" hidden>0</span>
+      </button>
       <a href="https://wa.me/59897197654?text=Hola%2C%20vengo%20de%20la%20web.%20Quiero%20consultar%20por%20las%20mesas%20de%20pool." target="_blank" class="navbar-cta">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">{{waPath}}</svg>
         WhatsApp
@@ -155,6 +160,7 @@
 
 <script>document.getElementById('footerYear').textContent=new Date().getFullYear();</script>
 <script src="/js/galeria.js" defer></script>
+<script src="/js/cart.js" defer></script>
 
 <script src="/js/chat.js" defer></script>
 </body>

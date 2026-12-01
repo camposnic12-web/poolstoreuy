@@ -80,7 +80,7 @@
       hijos.push(el('div', { class: 'ps-chat-fichas' }, m.productos.map(function (p) {
         var a = el('a', { class: 'ps-chat-ficha', href: p.url }, [
           el('span', { class: 'ps-chat-ficha-nombre', text: p.nombre }),
-          el('span', { class: 'ps-chat-ficha-precio', text: p.estado === 'agotado' ? p.precio + ' · Agotado' : p.precio }),
+          el('span', { class: 'ps-chat-ficha-precio', text: p.estado === 'agotado' ? p.precio + ' · Agotado' : p.precio + (p.precioTransferencia ? ' · ' + p.precioTransferencia + ' transf./efectivo' : '') }),
           el('span', { class: 'ps-chat-ficha-ver', text: 'Ver ficha →' }),
         ]);
         // Sin botón repetido: si el asesor ya ofrece "Avisame" para este producto, va una sola vez abajo

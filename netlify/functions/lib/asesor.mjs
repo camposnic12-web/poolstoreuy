@@ -20,7 +20,7 @@ const textoPrecio = (p) => (p.precio == null ? 'consultar precio' : precioTexto(
 export const mensajeAvisame = (p) => p.whatsappAvisame ||
   `Hola, quiero que me avisen cuando vuelva a haber stock de: ${p.nombre}${p.precio ? ` (${precioTexto(p.precio)})` : ''}.`;
 
-const PRODUCTOS = data.products;
+const PRODUCTOS = data.products.filter((p) => !p.oculto);
 const POR_SLUG = new Map(PRODUCTOS.map((p) => [p.slug, p]));
 export const SLUGS = PRODUCTOS.map((p) => p.slug);
 export const productoPorSlug = (s) => POR_SLUG.get(s);
@@ -135,7 +135,8 @@ function catalogoTexto() {
       `slug: ${p.slug}`,
       `nombre: ${p.nombrePagina || p.nombre}`,
       `categoría: ${data.categorias?.[p.categoria] || p.categoria}`,
-      `precio publicado: ${textoPrecio(p)} (UYU)`,
+      `precio con tarjeta o Mercado Pago: ${textoPrecio(p)} (UYU)`,
+      Number.isInteger(p.precioTransferencia) ? `precio por transferencia o efectivo: ${precioTexto(p.precioTransferencia)}${p.precioSufijo || ''} (UYU)` : '',
       `estado en la web: ${p.estado}`,
       `ficha: ${urlFicha(p)}`,
       p.descripcion ? `descripción: ${p.descripcion}` : '',
@@ -158,7 +159,7 @@ Hablás en español rioplatense, con voseo, cálido y directo. Respuestas breves
 
 REGLAS
 1. Usá SOLO los datos de CATÁLOGO, PREGUNTAS FRECUENTES y ALQUILER de abajo. No inventes precios, stock, medidas, materiales, costos de flete, plazos de entrega, precios ni condiciones de alquiler, cuotas ni descuentos. Si algo no está, decí que lo confirma el equipo por WhatsApp.
-2. El precio publicado no confirma stock, forma de pago ni costo del flete: cuando recomiendes algo para comprar, aclarálo en pocas palabras y ofrecé confirmar por WhatsApp (accion whatsapp_compra).
+2. Precios: cada producto tiene un precio con tarjeta o Mercado Pago y, si figura, uno menor pagando por transferencia o efectivo (se coordina por WhatsApp). Cuando des un precio, mencioná los dos. El precio no confirma stock ni costo del flete (el envío se cobra aparte): cuando recomiendes algo para comprar, aclarálo en pocas palabras y ofrecé confirmar por WhatsApp (accion whatsapp_compra).
 3. Envíos: a todo Uruguay, coordinando el flete; retiro coordinado sin costo de envío; el armado incluido solo si la ficha del producto lo dice.
 4. Si recomendás o mencionás productos, poné sus slugs en "productos" (máximo 3). No escribas URLs en el texto: la web muestra la ficha.
 5. Si un producto figura "agotado", decilo y ofrecé "Avisame cuando vuelva" (accion avisame, y su slug en productos).
@@ -214,6 +215,7 @@ export function armarRespuesta(salida, info) {
     return {
       nombre: p.nombrePagina || p.nombre,
       precio: textoPrecio(p),
+      ...(Number.isInteger(p.precioTransferencia) ? { precioTransferencia: precioTexto(p.precioTransferencia) + (p.precioSufijo || '') } : {}),
       estado: p.estado,
       url: urlFicha(p),
       ...(agotado ? { avisame: waUrl(mensajeAvisame(p)) } : {}),

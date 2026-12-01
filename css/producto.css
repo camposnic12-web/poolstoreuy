@@ -163,3 +163,8 @@ body.lightbox-abierto{overflow:hidden;}
 @media(prefers-reduced-motion:reduce){
   .galeria-principal img{transition:none;}
 }
+
+/* Precio por transferencia o efectivo */
+.price-transf{flex-basis:100%;margin:0;font-weight:800;font-size:0.95rem;line-height:1.35;}
+.price-transf strong{background:#fff;border:var(--borde);border-radius:var(--radio-chico);padding:0 0.45rem;font-family:var(--f-titulo);font-weight:400;font-size:1.5rem;color:var(--negro,#141414);}
+.price-transf span{font-weight:600;font-size:0.82rem;}

@@ -21,14 +21,22 @@ Si el JSON tiene un error (precio con texto, foto que no existe, slug con tildes
 
 ## Cambiar un precio
 
-En el producto, cambiá `"precio"` (número entero en pesos, sin punto ni `$`): `"precio": 23000`.
-Si el mensaje de WhatsApp menciona el precio (`"whatsappMensaje"`), actualizalo también. Regenerá.
+Cada producto tiene dos precios (números enteros en pesos, sin punto ni `$`):
+
+- `"precio"`: lo que se cobra **con tarjeta / Mercado Pago** (ya incluye la comisión). Es el que usa el carrito y el checkout.
+- `"precioTransferencia"`: lo que sale **pagando por transferencia o efectivo** (se coordina por WhatsApp). Tiene que ser menor que `precio`. Si no está, la web muestra un solo precio.
+
+Decisión de Pool Store (1/12/2026): la mesa de $22.000 por transferencia se cobra $23.920 con Mercado Pago (factor ×1,0873, redondeado a la decena). Para un producto nuevo: `precio = precioTransferencia × 1,0873` redondeado.
+
+El mensaje de WhatsApp (`"whatsappMensaje"`) menciona el precio por transferencia: si lo cambiás, actualizalo también. Regenerá.
 
 ## Marcar un producto agotado (o volver a disponible)
 
 Cambiá `"estado"` a `"agotado"`, `"disponible"` o `"proximamente"`. Regenerá.
 
 Si está agotado, la tarjeta y la página muestran el badge "Agotado", el precio normal y el botón "Avisame cuando vuelva", con un mensaje de WhatsApp ya armado. La página sigue en Google, marcada como `OutOfStock`.
+
+Solo los productos `"disponible"` con precio tienen botón de compra online ("Agregar al carrito" en las tarjetas, "Comprar" en la ficha). Los agotados y los "próximamente" no lo tienen, y el servidor de pagos también los rechaza si alguien intenta comprarlos igual.
 
 ## Agregar fotos a un producto
 
@@ -97,3 +105,17 @@ Usa este mismo `data/products.json`: precios, estado, medidas y "qué incluye" s
 - agotados.
 
 Además saca capturas. La forma de correrlo está al principio del archivo.
+
+## Carrito y pagos online (Mercado Pago)
+
+- Los botones de compra los genera el script (atributo `data-add-to-cart` con el `id`): **no se escriben a mano**. Los maneja `js/cart.js`, que la home y las fichas cargan junto con `css/cart.css`.
+- Los precios del carrito y del cobro salen del mismo `data/products.json`. El servidor (`netlify/functions/lib/catalogo.mjs`) nunca usa el precio que manda el navegador. Si cambiás un precio, regenerá, commiteá y esperá el deploy: la función de pago toma el JSON en cada deploy.
+- No cambies el `id` de un producto que ya se vendió: lo usan el carrito guardado en el navegador de los clientes y los pedidos.
+
+### Aviso de envío del carrito
+
+El texto que aparece en el carrito y en el checkout ("El pago online corresponde al producto. El envío se coordina…") está en **`data/checkout.json`**, campo `"avisoEnvio"`. Para cambiarlo, editá ese texto y commiteá (no hace falta regenerar). Si lo dejás vacío (`""`), no se muestra ningún aviso.
+
+Ojo: ese aviso es distinto del texto de envío de las fichas (`"envio"` en `data/products.json`). Si cambia la política de envíos, revisá los dos.
+
+Cobrar el envío por zona todavía **no está implementado**. Está preparado: ver los pasos en `netlify/functions/lib/envio.mjs`.

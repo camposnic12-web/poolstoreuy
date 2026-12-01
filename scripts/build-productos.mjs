@@ -23,6 +23,8 @@ const GENERADO = 'GENERADO por scripts/build-productos.mjs — no editar a mano'
 const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/products.json'), 'utf8'));
 const SITE = data.site.replace(/\/$/, '');
 const productos = data.products;
+// "oculto": true → tiene página y se puede comprar con el link, pero no sale en la home, el sitemap ni Google (ej. producto de prueba)
+const publicos = productos.filter(p => !p.oculto);
 
 const WA_PATH = '<path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.138.558 4.147 1.534 5.893L.054 23.25a.75.75 0 0 0 .916.917l5.412-1.482A11.945 11.945 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.98 0-3.83-.575-5.385-1.568l-.385-.234-3.994 1.094 1.083-3.908-.254-.405A9.938 9.938 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/>';
 
@@ -46,6 +48,8 @@ for (const p of productos) {
   if (!data.categorias[p.categoria]) errores.push(`${q}: categoría desconocida "${p.categoria}"`);
   if (!ESTADO_TEXTO[p.estado]) errores.push(`${q}: estado inválido "${p.estado}" (disponible | agotado | proximamente)`);
   if (p.precio !== null && !(Number.isInteger(p.precio) && p.precio > 0)) errores.push(`${q}: precio debe ser un entero en UYU o null`);
+  if (p.precioTransferencia != null && !(Number.isInteger(p.precioTransferencia) && p.precioTransferencia > 0 && p.precio && p.precioTransferencia < p.precio))
+    errores.push(`${q}: precioTransferencia debe ser un entero menor que precio (o no estar)`);
   if (!p.fotos?.length) errores.push(`${q}: falta al menos una foto`);
   for (const f of p.fotos || []) {
     if (!f.src?.startsWith('/')) errores.push(`${q}: la foto "${f.src}" tiene que empezar con /`);
@@ -74,6 +78,15 @@ const mensajeAvisame = p => p.whatsappAvisame ||
   `Hola, quiero que me avisen cuando vuelva a haber stock de: ${p.nombre}${p.precio ? ` (${precioTexto(p.precio)})` : ''}.`;
 const jsonld = obj => JSON.stringify(obj, null, 2).replace(/</g, '\\u003c');
 const textoPrecio = p => p.precio === null ? 'Consultar precio' : precioTexto(p.precio) + (p.precioSufijo || '');
+// "precio" = lo que se cobra con tarjeta / Mercado Pago (incluye la comisión).
+// "precioTransferencia" = precio pagando por transferencia o efectivo (se coordina por WhatsApp).
+const tieneTransferencia = p => Number.isInteger(p.precioTransferencia) && p.precio !== null;
+const textoTransferencia = p => precioTexto(p.precioTransferencia) + (p.precioSufijo || '');
+// Se puede comprar online (carrito de Mercado Pago) solo si está disponible y tiene precio.
+// Es la misma regla que productoComprable() en netlify/functions/lib/catalogo.mjs, que rechaza el resto.
+const comprable = p => p.estado === 'disponible' && Number.isInteger(p.precio) && p.precio > 0;
+const CART_SVG = '<svg width="{t}" height="{t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>';
+const cartSvg = t => CART_SVG.replace(/\{t\}/g, t);
 
 // WebP generadas en /images/productos/<nombre>.webp (y <nombre>-480.webp si la foto es grande).
 // Si no existen se usa solo la foto original.
@@ -98,7 +111,7 @@ function tarjeta(p, ind = '      ') {
   const sizes = '(max-width:600px) 50vw, 280px';
   const l = [];
   l.push(`<!-- ${p.nombre} -->`);
-  l.push(`<div class="prod-card" data-cat="${p.categoria}">`);
+  l.push(`<div class="prod-card" data-cat="${p.categoria}" data-product-id="${esc(p.id)}">`);
   l.push(`  <div class="${wrap}">`);
   l.push(`    <span class="prod-cat-tag">${esc(p.etiqueta)}</span>`);
   if (sinStock) l.push(`    <span class="stock-badge ${p.estado}">${ESTADO_TEXTO[p.estado]}</span>`);
@@ -126,6 +139,13 @@ function tarjeta(p, ind = '      ') {
   l.push(`    <div class="prod-name"><a href="${url}">${esc(p.nombre)}</a></div>`);
   l.push(`    <div class="prod-desc">${esc(p.descripcionCorta)}</div>`);
   l.push(`    <div class="prod-price">${esc(textoPrecio(p))}</div>`);
+  if (tieneTransferencia(p)) l.push(`    <div class="prod-price-transf"><strong>${esc(textoTransferencia(p))}</strong> por transferencia o efectivo</div>`);
+  // Botón del carrito (lo maneja /js/cart.js)
+  if (comprable(p)) {
+    l.push(`    <button type="button" class="btn-cart-card" data-add-to-cart="${esc(p.id)}" aria-label="Agregar ${esc(p.nombre)} al carrito">`);
+    l.push(`      ${cartSvg(14)}<span class="btn-cart-text">Agregar<span class="btn-cart-long"> al carrito</span></span>`);
+    l.push(`    </button>`);
+  }
   const [msg, texto] = p.estado === 'agotado' ? [mensajeAvisame(p), 'Avisame cuando vuelva'] : [p.whatsappMensaje, p.botonTexto];
   l.push(`    <a href="${esc(waUrl(msg))}" target="_blank" class="btn-wa-card">`);
   l.push(`      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">${WA_PATH}</svg>`);
@@ -140,7 +160,7 @@ function tarjeta(p, ind = '      ') {
 function relacionados(p, n = 4) {
   const grupo = c => (c === 'mesas' ? 'mesas' : 'accesorios');
   const rank = q => (q.categoria === p.categoria ? 0 : grupo(q.categoria) === grupo(p.categoria) ? 1 : 2) * 2 + (q.estado === 'disponible' ? 0 : 1);
-  return productos
+  return publicos
     .filter(q => q.slug !== p.slug)
     .map((q, i) => ({ q, i, r: rank(q) }))
     .sort((a, b) => a.r - b.r || a.i - b.i)
@@ -159,7 +179,7 @@ function pagina(p) {
   const agotado = p.estado === 'agotado';
 
   const title = `${p.nombrePagina} ${p.precio === null ? '' : precioTexto(p.precio) + ' '}| Envíos a todo Uruguay | Pool Store UY`;
-  let description = `${p.nombrePagina}${p.precio === null ? '' : ` a ${precio}`}. ${p.descripcionCorta}`;
+  let description = `${p.nombrePagina}${p.precio === null ? '' : ` a ${precio}`}${tieneTransferencia(p) ? ` (${textoTransferencia(p)} por transferencia o efectivo)` : ''}. ${p.descripcionCorta}`;
   if (agotado) description += ' Agotado: pedí que te avisemos cuando vuelva.';
   else if (!/env[ií]os? a todo uruguay/i.test(description)) description += ' Envíos a todo Uruguay.';
 
@@ -228,13 +248,20 @@ function pagina(p) {
   i.push(`    <p class="ficha-estado estado-${p.estado}">${ESTADO_TEXTO[p.estado]}</p>`);
   i.push(`    <div class="price-block">`);
   i.push(`      <span class="price-num">${esc(precio)}</span>`);
-  i.push(`      <span class="price-note">Pesos uruguayos<br>Envíos a todo Uruguay</span>`);
+  i.push(`      <span class="price-note">${tieneTransferencia(p) ? 'Con tarjeta o Mercado Pago<br>' : ''}Pesos uruguayos<br>Envíos a todo Uruguay</span>`);
+  if (tieneTransferencia(p)) {
+    i.push(`      <p class="price-transf"><strong>${esc(textoTransferencia(p))}</strong> pagando por transferencia o efectivo <span>(coordinalo por WhatsApp)</span></p>`);
+  }
   i.push(`    </div>`);
   i.push(`    <p class="ficha-resumen">${esc(p.descripcionCorta)}</p>`);
   const [msg, texto] = agotado ? [mensajeAvisame(p), 'Avisame cuando vuelva'] : [p.whatsappMensaje, 'Consultar por WhatsApp'];
-  // Lugar del botón "Comprar" de Mercado Pago (rama pagos-mercadopago): va dentro de .ficha-acciones,
-  // antes del de WhatsApp. El estilo de la fila ya está en css/producto.css.
   i.push(`    <div class="ficha-acciones">`);
+  if (comprable(p)) {
+    i.push(`      <button type="button" class="btn-comprar-grande" data-add-to-cart="${esc(p.id)}" aria-label="Comprar ${esc(p.nombrePagina)}: agregar al carrito">`);
+    i.push(`        ${cartSvg(22)}`);
+    i.push(`        Comprar`);
+    i.push(`      </button>`);
+  }
   i.push(`      <a href="${esc(waUrl(msg))}" target="_blank" class="btn-wa-grande">`);
   i.push(`        <svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">${WA_PATH}</svg>`);
   i.push(`        ${texto}`);
@@ -291,10 +318,11 @@ function pagina(p) {
     waUrl: esc(waUrl(agotado ? mensajeAvisame(p) : p.whatsappMensaje)),
     waPath: WA_PATH,
   };
-  return plantilla.replace(/\{\{(\w+)\}\}/g, (m, k) => {
+  const html = plantilla.replace(/\{\{(\w+)\}\}/g, (m, k) => {
     if (!(k in vars)) throw new Error(`templates/producto.html: campo desconocido {{${k}}}`);
     return vars[k];
   });
+  return p.oculto ? html.replace('<meta name="robots" content="index, follow">', '<meta name="robots" content="noindex, nofollow">') : html;
 }
 
 // ---------- HOME ----------
@@ -307,13 +335,13 @@ function reemplazarEntre(texto, inicio, fin, contenido, archivo) {
 function home() {
   let h = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const tarjetas = `      <!-- ${GENERADO}. Datos: data/products.json -->\n\n` +
-    productos.map(p => tarjeta(p)).join('\n\n') + '\n';
+    publicos.map(p => tarjeta(p)).join('\n\n') + '\n';
   h = reemplazarEntre(h, '<!-- PRODUCTOS:INICIO -->', '<!-- PRODUCTOS:FIN -->', tarjetas, 'index.html');
 
   const lista = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    itemListElement: productos.map((p, i) => {
+    itemListElement: publicos.map((p, i) => {
       const url = SITE + urlProducto(p);
       const item = {
         '@type': 'Product',
@@ -335,7 +363,7 @@ function home() {
 function sitemap() {
   const urls = [
     { loc: SITE + '/', freq: 'weekly', pri: '1.0' },
-    ...productos.map(p => ({ loc: SITE + urlProducto(p), freq: 'weekly', pri: '0.8' })),
+    ...publicos.map(p => ({ loc: SITE + urlProducto(p), freq: 'weekly', pri: '0.8' })),
   ];
   return '<?xml version="1.0" encoding="UTF-8"?>\n' +
     `<!-- ${GENERADO}. Datos: data/products.json -->\n` +

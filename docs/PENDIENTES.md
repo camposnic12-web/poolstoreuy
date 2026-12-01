@@ -6,7 +6,8 @@ Cuando algo se resuelve, borralo de esta lista.
 
 ## Generales
 
-- [ ] Confirmar con el cliente el costo del envío y si el armado incluido aplica en todo el país.
+- [x] Envío: decidido 2026-12-01 con el cliente — siempre se cobra aparte (todo el país); Mercado Pago cobra solo el producto. Cuotas: las de Mercado Pago. Avisos de venta a romayjorge257@gmail.com. Los agotados los marca Nicolás.
+- [ ] Confirmar si el armado incluido aplica en todo el país.
 - [ ] Confirmar que las fotos de clientes (mesa instalada) son del mismo modelo que las mesas verde y azul. Mientras tanto están fuera de la galería: ver docs/PRODUCTOS.md, "Fotos de clientes pendientes".
 
 ## Asesor (chatbot)
@@ -107,3 +108,10 @@ Para cambiar el video: correr el script con el nuevo archivo (mismo nombre) y la
 ### Funda Cobertor para Mesa de Pool (`funda-cobertor-mesa-de-pool`)
 
 - [ ] Completar material
+
+## Antes de publicar pagos (merge del PR #1)
+- [x] Borrar el producto de prueba de $40 (`"id": "producto-prueba"`, oculto) de data/products.json y regenerar. Se usó para la compra real de prueba del 1/12/2026.
+
+- [ ] En Netlify, renombrar OPENAI_API_KE → OPENAI_API_KEY (el código acepta los dos mientras tanto).
+- [ ] Verificar el dominio poolstore.uy en Resend y cambiar FROM_EMAIL (hoy onboarding@resend.dev: solo llega el aviso al dueño, no el mail al comprador).
+- [ ] Mesas de pool agotadas desde el 1/12/2026: volver a "disponible" cuando llegue el stock.
