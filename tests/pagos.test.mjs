@@ -204,7 +204,7 @@ check(r.status === 200 && (await r.json()).ignorado === 'externo', 'pago que no 
 r = await webhook(firmado('1001'));
 check(r.status === 200 && resend.sent.length === 2, 'approved → 200 y 2 emails');
 const [adm, cli] = resend.sent;
-check(adm.subject === '🎱 Nueva venta #PS-260930-T1001 — $22.000' && adm.to[0] === 'dueno@poolstore.uy', `asunto dueño: "${adm.subject}"`);
+check(adm.subject === '🎱 Nueva venta #PS-260930-T1001 — $22.000 — Tel. 097 197 654' && adm.to[0] === 'dueno@poolstore.uy', `asunto dueño: "${adm.subject}"`);
 check(adm.text.includes('https://wa.me/59897197654') && adm.text.includes('Av. Artigas 1234') && adm.text.includes('Canelones'), 'email dueño con wa.me, dirección y departamento');
 check(cli.to[0] === 'juan@test.com' && adm.idem === 'admin-1001' && cli.idem === 'comprador-1001', 'email comprador a metadata.comprador_email + idempotency keys en Resend');
 check((await store.get('pago-1001', { type: 'json' })).estado === 'completo', 'Blobs: estado completo');

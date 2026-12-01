@@ -44,9 +44,12 @@ function bloqueEntrega(p) {
 /** Email al dueño con todos los datos para coordinar el envío. */
 export async function enviarEmailDueno(p) {
   const aviso = p.montoOk ? '' : '⚠️ REVISAR MONTO — ';
-  const subject = `${aviso}🎱 Nueva venta #${p.pedido} — ${pesos(p.monto)}`;
+  const subject = `${aviso}🎱 Nueva venta #${p.pedido} — ${pesos(p.monto)}${p.telefono ? ` — Tel. ${p.telefono}` : ''}`;
   const text = [
     p.montoOk ? '' : `⚠️ REVISAR MONTO: Mercado Pago cobró ${pesos(p.monto)} ${p.moneda}, el pedido esperaba ${pesos(p.totalEsperado)} ${p.monedaEsperada}.\n`,
+    `📱 CONTACTAR AL CLIENTE: ${p.nombre} — ${p.telefono}`,
+    waLink(p.telefono) ? `👉 WhatsApp directo: ${waLink(p.telefono)}` : '',
+    '',
     `Pedido: #${p.pedido}`,
     `Pago Mercado Pago: ${p.paymentId} (${p.medioPago})`,
     `Fecha: ${fechaUY(p.fecha)} (hora de Uruguay)`,
