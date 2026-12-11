@@ -24,7 +24,7 @@
       "precio": 23920,
       "precioTransferencia": 22000,
       "precioSufijo": "",
-      "estado": "agotado",
+      "estado": "disponible",
       "badge": "🔥 Más vendido",
       "imagen": "images/mesa-pool-profesional-pano-verde.jpg",
       "fotos": [
@@ -52,7 +52,7 @@
       "precio": 23920,
       "precioTransferencia": 22000,
       "precioSufijo": "",
-      "estado": "agotado",
+      "estado": "disponible",
       "badge": "🔥 Más vendido",
       "imagen": "images/mesa-pool-profesional-pano-azul.jpg",
       "fotos": [
@@ -80,7 +80,7 @@
       "precio": 21750,
       "precioTransferencia": 20000,
       "precioSufijo": "",
-      "estado": "agotado",
+      "estado": "disponible",
       "badge": "",
       "imagen": "images/mesa-pool-plegable-ping-pong.jpg",
       "fotos": [
@@ -108,7 +108,7 @@
       "precio": 29360,
       "precioTransferencia": 27000,
       "precioSufijo": "",
-      "estado": "agotado",
+      "estado": "disponible",
       "badge": "",
       "tarjetaGaleria": true,
       "imagen": "images/pingpool.jpg",
@@ -194,7 +194,7 @@
       "precio": 8150,
       "precioTransferencia": 7500,
       "precioSufijo": "",
-      "estado": "agotado",
+      "estado": "disponible",
       "badge": "",
       "imagen": "images/futbolito.jpg",
       "fotos": [
@@ -223,7 +223,7 @@
       "precio": 30990,
       "precioTransferencia": 28500,
       "precioSufijo": "",
-      "estado": "agotado",
+      "estado": "disponible",
       "badge": "🔥 Más vendido",
       "imagen": "images/nuevapromo.jpg",
       "fotos": [
@@ -249,7 +249,7 @@
       "precio": 23920,
       "precioTransferencia": 22000,
       "precioSufijo": "",
-      "estado": "agotado",
+      "estado": "disponible",
       "badge": "",
       "imagen": "images/tejo.jpg",
       "fotos": [
@@ -276,7 +276,7 @@
       "precio": 2720,
       "precioTransferencia": 2500,
       "precioSufijo": " el par",
-      "estado": "agotado",
+      "estado": "disponible",
       "badge": "🔥 Más vendido",
       "imagen": "images/par-de-tacos-basicos.jpg",
       "fotos": [
@@ -304,7 +304,7 @@
       "precio": 2720,
       "precioTransferencia": 2500,
       "precioSufijo": " el par",
-      "estado": "agotado",
+      "estado": "disponible",
       "badge": "🔥 Más vendido",
       "imagen": "images/par-de-tacos-premium.jpg",
       "fotos": [
@@ -332,7 +332,7 @@
       "precio": 7070,
       "precioTransferencia": 6500,
       "precioSufijo": "",
-      "estado": "agotado",
+      "estado": "disponible",
       "badge": "",
       "imagen": "images/lampara-pool-3-pantallas.jpg",
       "fotos": [
@@ -360,7 +360,7 @@
       "precio": 4890,
       "precioTransferencia": 4500,
       "precioSufijo": "",
-      "estado": "agotado",
+      "estado": "disponible",
       "badge": "",
       "imagen": "images/lampara-pool-2-pantallas.jpg",
       "fotos": [
@@ -388,7 +388,7 @@
       "precio": 760,
       "precioTransferencia": 700,
       "precioSufijo": "",
-      "estado": "agotado",
+      "estado": "disponible",
       "badge": "",
       "imagen": "images/taquera-de-pared.jpg",
       "fotos": [
@@ -416,7 +416,7 @@
       "precio": 1090,
       "precioTransferencia": 999,
       "precioSufijo": "",
-      "estado": "agotado",
+      "estado": "disponible",
       "badge": "",
       "imagen": "images/funda-cobertor-mesa-de-pool.jpg",
       "fotos": [

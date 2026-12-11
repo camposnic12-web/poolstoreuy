@@ -114,4 +114,4 @@ Para cambiar el video: correr el script con el nuevo archivo (mismo nombre) y la
 
 - [ ] En Netlify, renombrar OPENAI_API_KE → OPENAI_API_KEY (el código acepta los dos mientras tanto).
 - [x] Dominio poolstore.uy verificado en Resend (1/12/2026, registros en Antel nic.com.uy). FROM_EMAIL = Pool Store <ventas@poolstore.uy>.
-- [ ] Mesas de pool agotadas desde el 1/12/2026: volver a "disponible" cuando llegue el stock.
+- [x] Stock repuesto el 10/12/2026 (sigue agotada la paño rojo y la de tapa).
