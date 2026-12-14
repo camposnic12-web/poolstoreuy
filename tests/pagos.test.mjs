@@ -87,7 +87,7 @@ let r = await crear(new Request('https://poolstore.uy/api/create-preference'));
 check(r.status === 405, 'GET → 405');
 r = await crear(post('https://poolstore.uy/api/create-preference', '{malo'));
 check(r.status === 400, 'JSON roto → 400');
-r = await crear(post('https://poolstore.uy/api/create-preference', { items: [{ id: 'mesa-pool-con-tapa', cantidad: 1 }], comprador }));
+r = await crear(post('https://poolstore.uy/api/create-preference', { items: [{ id: 'mesa-pool-rojo', cantidad: 1 }], comprador }));
 check(r.status === 400 && (await r.json()).error.includes('ya no está disponible'), 'producto agotado → 400');
 // Hoy ningún producto está "próximamente": la regla se prueba directo sobre productoComprable.
 const { productoComprable } = await import(REPO + 'netlify/functions/lib/catalogo.mjs');

@@ -80,7 +80,7 @@
       "precio": 21750,
       "precioTransferencia": 20000,
       "precioSufijo": "",
-      "estado": "disponible",
+      "estado": "agotado",
       "badge": "",
       "imagen": "images/mesa-pool-plegable-ping-pong.jpg",
       "fotos": [
@@ -167,7 +167,7 @@
       "precio": 28270,
       "precioTransferencia": 26000,
       "precioSufijo": "",
-      "estado": "agotado",
+      "estado": "disponible",
       "badge": "",
       "imagen": "images/tapapool.jpg",
       "fotos": [
