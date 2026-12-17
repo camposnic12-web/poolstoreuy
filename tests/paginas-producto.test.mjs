@@ -265,7 +265,10 @@ async function toques(cdp, type, pts) {
 // ---------- 4. Agotado ----------
 console.log('\n4. Agotado');
 {
-  const { page } = await abrir('/productos/mesa-pool-profesional-con-tapa/', 'escritorio');
+  // El primer agotado del catálogo (el stock cambia seguido)
+  const ag = data.products.find(p => p.estado === 'agotado' && !p.oculto);
+  if (!ag) throw new Error('No hay ningún producto agotado en data/products.json para probar');
+  const { page } = await abrir(`/productos/${ag.slug}/`, 'escritorio');
   const r = await page.evaluate(() => ({
     estado: document.querySelector('.ficha-estado').textContent,
     precio: getComputedStyle(document.querySelector('.price-num')).textDecorationLine,
@@ -275,7 +278,7 @@ console.log('\n4. Agotado');
   r.estado === 'Agotado' && r.precio === 'none' && r.btn === 'Avisame cuando vuelva' && r.href.includes('avisen') ? ok(`ficha: ${r.estado}, precio sin tachar, botón "${r.btn}" → ${r.href.split('text=')[1]}`) : mal('agotado ficha: ' + JSON.stringify(r));
   await page.close();
   const h = await abrir('/', 'escritorio');
-  const c = await h.page.evaluate(() => { const card = [...document.querySelectorAll('.prod-card')].find(c => c.textContent.includes('con Tapa')); return { badge: card.querySelector('.stock-badge')?.textContent, btn: card.querySelector('.btn-wa-card').textContent.trim(), tag: card.querySelector('.btn-wa-card').tagName, deco: getComputedStyle(card.querySelector('.prod-price')).textDecorationLine }; });
+  const c = await h.page.evaluate(slug => { const card = [...document.querySelectorAll('.prod-card')].find(c => c.querySelector(`a[href="/productos/${slug}/"]`)); return { badge: card.querySelector('.stock-badge')?.textContent, btn: card.querySelector('.btn-wa-card').textContent.trim(), tag: card.querySelector('.btn-wa-card').tagName, deco: getComputedStyle(card.querySelector('.prod-price')).textDecorationLine }; }, ag.slug);
   c.badge === 'Agotado' && c.btn === 'Avisame cuando vuelva' && c.tag === 'A' && c.deco === 'none' ? ok('tarjeta home: badge Agotado, precio normal, botón activo "Avisame cuando vuelva"') : mal('agotado home ' + JSON.stringify(c));
   await h.page.close();
 }
@@ -367,7 +370,7 @@ console.log('\n6. Refresh: sin Halloween, barra de celular, movimiento reducido,
 
 // ---------- 7. Capturas ----------
 console.log('\n7. Capturas');
-for (const [url, nombre] of [['/', 'home'], ['/productos/mesa-pool-pano-rojo/', 'mesa-pool-pano-rojo'], ['/productos/mesa-pool-pano-verde/', 'mesa-pool-pano-verde'], ['/productos/mesa-3-en-1-pool-ping-pong-comedor/', 'mesa-3-en-1'], ['/productos/mesa-pool-profesional-con-tapa/', 'mesa-con-tapa-agotada']]) {
+for (const [url, nombre] of [['/', 'home'], ['/productos/mesa-pool-pano-rojo/', 'mesa-pool-pano-rojo'], ['/productos/mesa-pool-pano-verde/', 'mesa-pool-pano-verde'], ['/productos/mesa-3-en-1-pool-ping-pong-comedor/', 'mesa-3-en-1'], ['/productos/mesa-pool-profesional-con-tapa/', 'mesa-con-tapa']]) {
   for (const [vp, w] of [['escritorio', 1440], ['celular', 390]]) {
     const { page } = await abrir(url, vp);
     await page.evaluate(async () => { for (const i of document.images) i.loading = 'eager'; await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; }))); await document.fonts.ready; });

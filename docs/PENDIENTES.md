@@ -116,3 +116,4 @@ Para cambiar el video: correr el script con el nuevo archivo (mismo nombre) y la
 - [x] Dominio poolstore.uy verificado en Resend (1/12/2026, registros en Antel nic.com.uy). FROM_EMAIL = Pool Store <ventas@poolstore.uy>.
 - [x] Stock repuesto el 10/12/2026 (sigue agotada la paño rojo y la de tapa).
 - [x] 14/12/2026: volvió la mesa con tapa; se agotó la plegable + ping pong (sigue agotada la paño rojo).
+- [x] 17/12/2026: se agotó la mesa 3 en 1 (siguen agotadas la paño rojo y la plegable + ping pong).
