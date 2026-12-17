@@ -77,7 +77,7 @@
       "etiqueta": "Mesa",
       "precio": 20000,
       "precioSufijo": "",
-      "estado": "disponible",
+      "estado": "agotado",
       "badge": "",
       "imagen": "images/mesa-pool-plegable-ping-pong.jpg",
       "fotos": [
@@ -104,7 +104,7 @@
       "etiqueta": "Mesa",
       "precio": 27000,
       "precioSufijo": "",
-      "estado": "disponible",
+      "estado": "agotado",
       "badge": "",
       "tarjetaGaleria": true,
       "imagen": "images/pingpool.jpg",
@@ -135,7 +135,7 @@
       "etiqueta": "Mesa",
       "precio": 23000,
       "precioSufijo": "",
-      "estado": "disponible",
+      "estado": "agotado",
       "badge": "🔥 Nuevo",
       "imagen": "images/mesa-pool-pano-rojo.jpg",
       "fotos": [
